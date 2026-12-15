@@ -23,6 +23,7 @@ A fast-paced, space-themed dodge game built with HTML, CSS, and JavaScript. Navi
 4. Avoid incoming obstacles to stay alive.
 5. Collect Energy Drinks to restore lives.
 6. Collect Secret Scrolls to uncover space facts.
+7. can you reach level 50 🦆🦆🦆🦆🦆
 
 ## Technologies Used
 
