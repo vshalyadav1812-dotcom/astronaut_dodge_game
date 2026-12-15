@@ -1,17 +1,26 @@
+/* =====================================================================
+   ASTRONAUT DODGE — visual overhaul
+   All art is inline SVG / CSS (no image files).
+   ===================================================================== */
 :root {
     --primary-color: #00f3ff;
     --danger-color: #ff0055;
     --success-color: #00ff88;
     --powerup-color: #00aaff;
     --gold-color: #ffd700;
-    --bg-color: #0b0d17;
-    --glass-bg: rgba(255, 255, 255, 0.1);
+    --magenta: #ff2bd6;
+    --violet: #7a4bff;
+    --bg-color: #05071a;
+    --glass-bg: rgba(255, 255, 255, 0.08);
+    --panel: rgba(8, 12, 36, 0.72);
 }
+
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
     padding: 0;
-    background-color: #000;
+    background: radial-gradient(circle at 50% 25%, #121a4a 0%, #05061a 60%, #010208 100%);
     font-family: 'Roboto', sans-serif;
     display: flex;
     justify-content: center;
@@ -21,24 +30,62 @@ body {
     overflow: hidden;
 }
 
+/* ---------- Frame around the game ---------- */
 .game-container {
-    padding: 10px;
-    background: linear-gradient(45deg, #1a1a2e, #16213e);
-    border-radius: 15px;
-    box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+    padding: 8px;
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.55), rgba(122, 75, 255, 0.45) 50%, rgba(255, 43, 214, 0.5));
+    border-radius: 18px;
+    box-shadow: 0 0 40px rgba(0, 243, 255, 0.22), 0 0 90px rgba(122, 75, 255, 0.2), 0 20px 60px rgba(0, 0, 0, 0.7);
 }
 
+/* ---------- Space background ---------- */
 #gameArea {
     position: relative;
     width: 800px;
     height: 600px;
-    background: radial-gradient(circle at center, #0b1026 0%, #000 100%);
+    background:
+        radial-gradient(ellipse at 18% 12%, rgba(122, 75, 255, 0.34), transparent 55%),
+        radial-gradient(ellipse at 86% 72%, rgba(0, 190, 255, 0.2), transparent 52%),
+        radial-gradient(ellipse at 50% 108%, rgba(255, 43, 214, 0.18), transparent 55%),
+        linear-gradient(180deg, #03051a 0%, #090e2e 55%, #04061a 100%);
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
-    box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5);
+    touch-action: none;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.6);
 }
 
+/* drifting nebula clouds */
+#gameArea::before {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(circle at 25% 30%, rgba(255, 43, 214, 0.20), transparent 32%),
+        radial-gradient(circle at 70% 22%, rgba(0, 243, 255, 0.16), transparent 30%),
+        radial-gradient(circle at 60% 72%, rgba(122, 75, 255, 0.24), transparent 34%),
+        radial-gradient(circle at 18% 78%, rgba(255, 150, 60, 0.12), transparent 28%);
+    animation: nebulaDrift 70s ease-in-out infinite alternate;
+}
+
+@keyframes nebulaDrift {
+    from { transform: translate3d(-3%, -2%, 0) scale(1); }
+    to   { transform: translate3d(3%, 3%, 0) scale(1.12); }
+}
+
+/* vignette on top of the stars, below gameplay objects */
+#gameArea::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 8, 0.6) 100%);
+}
+
+/* ---------- Planets & moons ---------- */
 #planet {
     position: absolute;
     bottom: -300px;
@@ -49,59 +96,176 @@ body {
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
-    transition: background-image 1s ease-in-out, bottom 2s ease-out;
+    transition: bottom 2s ease-out;
     z-index: 1;
-    opacity: 0.8;
+    opacity: 0.9;
+    --glow: rgba(120, 170, 255, 0.5);
+    filter: drop-shadow(0 0 34px var(--glow)) brightness(0.9);
 }
 
-/* Planet SVGs */
-.planet-mercury {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23a5a5a5'/%3E%3Ccircle cx='30' cy='30' r='5' fill='%23808080' opacity='0.5'/%3E%3Ccircle cx='70' cy='60' r='8' fill='%23808080' opacity='0.5'/%3E%3C/svg%3E");
+#planet.planet-mercury { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23cfc8bf'/%3E%3Cstop offset='1' stop-color='%236f6862'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Ccircle cx='30' cy='30' r='7' fill='%23000' opacity='0.3'/%3E%3Cpath d='M23 30 A7 7 0 0 1 37 30' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='1.2'/%3E%3Ccircle cx='66' cy='58' r='10' fill='%23000' opacity='0.3'/%3E%3Cpath d='M56 58 A10 10 0 0 1 76 58' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='1.7'/%3E%3Ccircle cx='44' cy='72' r='5' fill='%23000' opacity='0.3'/%3E%3Cpath d='M39 72 A5 5 0 0 1 49 72' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.8'/%3E%3Ccircle cx='72' cy='26' r='4.5' fill='%23000' opacity='0.3'/%3E%3Cpath d='M67.5 26 A4.5 4.5 0 0 1 76.5 26' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.8'/%3E%3Ccircle cx='24' cy='58' r='4' fill='%23000' opacity='0.3'/%3E%3Cpath d='M20 58 A4 4 0 0 1 28 58' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.7'/%3E%3Ccircle cx='56' cy='40' r='3.2' fill='%23000' opacity='0.3'/%3E%3Cpath d='M52.8 40 A3.2 3.2 0 0 1 59.2 40' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.6'/%3E%3Ccircle cx='82' cy='48' r='3' fill='%23000' opacity='0.3'/%3E%3Cpath d='M79 48 A3 3 0 0 1 85 48' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.6'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%23d8d2cb' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E"); --glow: rgba(200, 190, 180, 0.35); }
+#planet.planet-venus   { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23fbe6a0'/%3E%3Cstop offset='1' stop-color='%23c98a2e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Cpath d='M-5 28 Q28 8 58 26 T110 22' stroke='%23fff6d5' stroke-opacity='.5' stroke-width='8' fill='none'/%3E%3Cpath d='M-5 46 Q30 30 60 46 T110 42' stroke='%23b5731f' stroke-opacity='.35' stroke-width='6' fill='none'/%3E%3Cpath d='M-5 62 Q26 48 56 64 T110 58' stroke='%23fff2c4' stroke-opacity='.4' stroke-width='9' fill='none'/%3E%3Cpath d='M-5 80 Q30 66 60 82 T110 78' stroke='%23a8631a' stroke-opacity='.35' stroke-width='7' fill='none'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%23ffe6a0' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E");   --glow: rgba(255, 200, 90, 0.55); }
+#planet.planet-earth   { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='oc' cx='38%25' cy='32%25' r='85%25'%3E%3Cstop offset='0' stop-color='%2346a6f5'/%3E%3Cstop offset='1' stop-color='%230a3a80'/%3E%3C/radialGradient%3E%3ClinearGradient id='ld' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2393d86c'/%3E%3Cstop offset='1' stop-color='%232f7d3a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Ccircle cx='50' cy='50' r='48' fill='url(%23oc)'/%3E%3Cg fill='url(%23ld)'%3E%3Cpath d='M16 28 Q26 16 42 22 Q50 28 44 38 Q38 42 36 52 Q30 56 26 48 Q18 42 16 28 Z'/%3E%3Cpath d='M54 26 Q68 18 82 28 Q86 42 76 54 Q72 70 62 76 Q54 66 58 52 Q50 42 54 26 Z'/%3E%3Cpath d='M24 66 Q36 60 40 72 Q34 86 26 80 Q20 74 24 66 Z'/%3E%3C/g%3E%3Cellipse cx='66' cy='52' rx='6' ry='9' fill='%23dcb868' opacity='.75' transform='rotate(-18 66 52)'/%3E%3Cellipse cx='50' cy='3' rx='28' ry='9' fill='%23f4fbff'/%3E%3Cellipse cx='50' cy='98' rx='24' ry='8' fill='%23f4fbff'/%3E%3Cg fill='%23fff' opacity='.62'%3E%3Cellipse cx='30' cy='40' rx='15' ry='3' transform='rotate(-15 30 40)'/%3E%3Cellipse cx='68' cy='36' rx='16' ry='3.2' transform='rotate(10 68 36)'/%3E%3Cellipse cx='45' cy='70' rx='18' ry='3' transform='rotate(-8 45 70)'/%3E%3Cellipse cx='74' cy='64' rx='12' ry='2.6'/%3E%3Cellipse cx='22' cy='62' rx='9' ry='2.4'/%3E%3Cellipse cx='52' cy='16' rx='12' ry='2.4'/%3E%3C/g%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%238fd0ff' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E");   --glow: rgba(60, 150, 255, 0.7); }
+#planet.planet-moon    { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23f0f0f4'/%3E%3Cstop offset='1' stop-color='%239a9aa4'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Cellipse cx='36' cy='38' rx='17' ry='13' fill='%237b7b88' opacity='.5'/%3E%3Cellipse cx='62' cy='46' rx='13' ry='15' fill='%237b7b88' opacity='.42'/%3E%3Cellipse cx='48' cy='68' rx='10' ry='7' fill='%237b7b88' opacity='.4'/%3E%3Ccircle cx='26' cy='66' r='6' fill='%23000' opacity='0.3'/%3E%3Cpath d='M20 66 A6 6 0 0 1 32 66' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='1.0'/%3E%3Ccircle cx='72' cy='72' r='8' fill='%23000' opacity='0.3'/%3E%3Cpath d='M64 72 A8 8 0 0 1 80 72' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='1.3'/%3E%3Ccircle cx='70' cy='24' r='5' fill='%23000' opacity='0.3'/%3E%3Cpath d='M65 24 A5 5 0 0 1 75 24' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.8'/%3E%3Ccircle cx='50' cy='22' r='3.4' fill='%23000' opacity='0.3'/%3E%3Cpath d='M46.6 22 A3.4 3.4 0 0 1 53.4 22' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.6'/%3E%3Ccircle cx='84' cy='50' r='3.6' fill='%23000' opacity='0.3'/%3E%3Cpath d='M80.4 50 A3.6 3.6 0 0 1 87.6 50' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.6'/%3E%3Ccircle cx='40' cy='52' r='3' fill='%23000' opacity='0.3'/%3E%3Cpath d='M37 52 A3 3 0 0 1 43 52' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.6'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%23f4f4f8' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E");    --glow: rgba(235, 235, 255, 0.35); }
+#planet.planet-mars    { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23ec7c42'/%3E%3Cstop offset='1' stop-color='%239c3410'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Cellipse cx='34' cy='46' rx='15' ry='9' fill='%236e2410' opacity='.5'/%3E%3Cellipse cx='64' cy='62' rx='18' ry='8' fill='%236e2410' opacity='.42'/%3E%3Cellipse cx='58' cy='34' rx='9' ry='5' fill='%237d2d12' opacity='.4'/%3E%3Cpath d='M26 54 Q46 50 70 58' stroke='%235a1a08' stroke-opacity='.6' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='50' cy='3' rx='17' ry='7' fill='%23fff' opacity='.92'/%3E%3Cellipse cx='50' cy='99' rx='10' ry='4' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='30' cy='26' r='4' fill='%23000' opacity='0.25'/%3E%3Cpath d='M26 26 A4 4 0 0 1 34 26' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.7'/%3E%3Ccircle cx='76' cy='44' r='3.4' fill='%23000' opacity='0.25'/%3E%3Cpath d='M72.6 44 A3.4 3.4 0 0 1 79.4 44' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.6'/%3E%3Ccircle cx='44' cy='78' r='4.4' fill='%23000' opacity='0.25'/%3E%3Cpath d='M39.6 78 A4.4 4.4 0 0 1 48.4 78' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.7'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%23ffb089' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E");    --glow: rgba(255, 110, 60, 0.55); }
+#planet.planet-jupiter { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect x='0' y='0' width='100' height='13' fill='%23c9a47a'/%3E%3Crect x='0' y='12' width='100' height='11' fill='%23ecd7ae'/%3E%3Crect x='0' y='22' width='100' height='13' fill='%23b57f55'/%3E%3Crect x='0' y='34' width='100' height='11' fill='%23f3e2c4'/%3E%3Crect x='0' y='44' width='100' height='13' fill='%23c98f5e'/%3E%3Crect x='0' y='56' width='100' height='9' fill='%23f0e1c8'/%3E%3Crect x='0' y='64' width='100' height='13' fill='%23b9794b'/%3E%3Crect x='0' y='76' width='100' height='13' fill='%23e8d3b0'/%3E%3Crect x='0' y='88' width='100' height='13' fill='%23a9754f'/%3E%3Cpath d='M0 33 Q25 28 50 34 T100 32' stroke='%23fff' stroke-opacity='.22' stroke-width='2' fill='none'/%3E%3Cpath d='M0 55 Q25 60 50 54 T100 57' stroke='%235a2e14' stroke-opacity='.25' stroke-width='2' fill='none'/%3E%3Cellipse cx='64' cy='68' rx='11' ry='6.4' fill='%23c9502d' stroke='%23f0b890' stroke-width='1.4'/%3E%3Cellipse cx='64' cy='68' rx='5' ry='2.6' fill='%239c2f18'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%23ffe2b8' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E"); --glow: rgba(255, 190, 120, 0.5); }
+#planet.planet-saturn  { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='100' cy='50' r='30'/%3E%3C/clipPath%3E%3ClinearGradient id='bd' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c9a96c'/%3E%3Cstop offset='.3' stop-color='%23f1dfae'/%3E%3Cstop offset='.55' stop-color='%23d8bd82'/%3E%3Cstop offset='.8' stop-color='%23eed7a0'/%3E%3Cstop offset='1' stop-color='%23b8975a'/%3E%3C/linearGradient%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.8'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg transform='rotate(-16 100 50)'%3E%3Cpath d='M24 50 A76 17 0 0 1 176 50' fill='none' stroke='%23d9c08c' stroke-opacity='.8' stroke-width='6'/%3E%3Cpath d='M34 50 A66 14.5 0 0 1 166 50' fill='none' stroke='%23f2e3b8' stroke-opacity='.85' stroke-width='5'/%3E%3Cpath d='M43 50 A57 12.5 0 0 1 157 50' fill='none' stroke='%23b39a68' stroke-opacity='.7' stroke-width='3.5'/%3E%3C/g%3E%3Cg clip-path='url(%23cp)'%3E%3Crect x='60' y='10' width='80' height='80' fill='url(%23bd)'/%3E%3Cpath d='M60 44 Q100 40 140 44' stroke='%23fff' stroke-opacity='.25' stroke-width='2' fill='none'/%3E%3Cpath d='M60 60 Q100 64 140 60' stroke='%238a6a30' stroke-opacity='.25' stroke-width='2' fill='none'/%3E%3Ccircle cx='100' cy='50' r='30' fill='url(%23sh)'/%3E%3C/g%3E%3Ccircle cx='100' cy='50' r='29.5' fill='none' stroke='%23fff0c8' stroke-opacity='.45' stroke-width='1'/%3E%3Cg transform='rotate(-16 100 50)'%3E%3Cpath d='M176 50 A76 17 0 0 1 24 50' fill='none' stroke='%23d9c08c' stroke-opacity='.92' stroke-width='6'/%3E%3Cpath d='M166 50 A66 14.5 0 0 1 34 50' fill='none' stroke='%23f2e3b8' stroke-opacity='.95' stroke-width='5'/%3E%3Cpath d='M157 50 A57 12.5 0 0 1 43 50' fill='none' stroke='%23b39a68' stroke-opacity='.85' stroke-width='3.5'/%3E%3C/g%3E%3C/svg%3E");  --glow: rgba(255, 225, 150, 0.45); width: 800px; }
+#planet.planet-uranus  { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='38'/%3E%3C/clipPath%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23d4fbfb'/%3E%3Cstop offset='1' stop-color='%234fa9b8'/%3E%3C/radialGradient%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.78'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='50' cy='50' rx='9' ry='49' fill='none' stroke='%23bfeaf0' stroke-opacity='.5' stroke-width='1.6'/%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Cellipse cx='50' cy='40' rx='44' ry='5' fill='%23fff' opacity='.18'/%3E%3Cellipse cx='50' cy='62' rx='44' ry='6' fill='%232b8aa0' opacity='.18'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='37.4' fill='none' stroke='%23d4fbfb' stroke-opacity='.5' stroke-width='1.2'/%3E%3C/svg%3E");  --glow: rgba(120, 235, 245, 0.55); }
+#planet.planet-neptune { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%236a96ff'/%3E%3Cstop offset='1' stop-color='%231a2f9a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Cellipse cx='36' cy='56' rx='13' ry='7' fill='%2314226e' opacity='.75'/%3E%3Cpath d='M8 40 Q30 34 52 42 T96 40' stroke='%23fff' stroke-opacity='.55' stroke-width='1.6' fill='none'/%3E%3Cpath d='M40 66 Q58 60 74 68' stroke='%23fff' stroke-opacity='.5' stroke-width='1.6' fill='none'/%3E%3Cpath d='M12 74 Q30 70 48 76' stroke='%239db8ff' stroke-opacity='.4' stroke-width='3' fill='none'/%3E%3Cpath d='M0 24 Q30 18 70 26' stroke='%237ea0ff' stroke-opacity='.35' stroke-width='4' fill='none'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%238fb0ff' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E"); --glow: rgba(80, 120, 255, 0.7); }
+#planet.planet-pluto   { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='34'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23e4cfb0'/%3E%3Cstop offset='1' stop-color='%237e6650'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Cpath d='M44 42 C36 30 24 40 36 52 L46 62 L58 50 C68 38 54 30 44 42 Z' fill='%23f6ecdc' opacity='.92'/%3E%3Cellipse cx='28' cy='66' rx='14' ry='8' fill='%234a362a' opacity='.55'/%3E%3Ccircle cx='70' cy='70' r='4' fill='%23000' opacity='0.25'/%3E%3Cpath d='M66 70 A4 4 0 0 1 74 70' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.7'/%3E%3Ccircle cx='66' cy='30' r='3.2' fill='%23000' opacity='0.25'/%3E%3Cpath d='M62.8 30 A3.2 3.2 0 0 1 69.2 30' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.6'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='33.4' fill='none' stroke='%23f0dcc4' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E");   --glow: rgba(240, 220, 190, 0.3); }
+#planet.planet-nebula  { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='n1'%3E%3Cstop offset='0' stop-color='%23ff5fd2' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23ff5fd2' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='n2'%3E%3Cstop offset='0' stop-color='%236a4bff' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%236a4bff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='n3'%3E%3Cstop offset='0' stop-color='%2300f3ff' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%2300f3ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='n4'%3E%3Cstop offset='0' stop-color='%23ffb86b' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23ffb86b' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='st'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.25' stop-color='%23fff' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='38' cy='44' r='34' fill='url(%23n1)'/%3E%3Ccircle cx='64' cy='56' r='36' fill='url(%23n2)'/%3E%3Ccircle cx='52' cy='28' r='26' fill='url(%23n3)'/%3E%3Ccircle cx='30' cy='68' r='24' fill='url(%23n4)'/%3E%3Ccircle cx='50' cy='50' r='12' fill='url(%23st)'/%3E%3Ccircle cx='22' cy='30' r='2' fill='%23fff'/%3E%3Ccircle cx='80' cy='38' r='1.6' fill='%23fff'/%3E%3Ccircle cx='70' cy='78' r='1.8' fill='%23fff'/%3E%3Ccircle cx='34' cy='84' r='1.4' fill='%23fff'/%3E%3Ccircle cx='86' cy='64' r='1.2' fill='%23fff'/%3E%3C/svg%3E");  --glow: rgba(0, 0, 0, 0); width: 800px; height: 800px; filter: brightness(1.1); }
+
+/* moons are smaller, so they feel like a different stop on the tour */
+#planet.moon-phobos, #planet.moon-io, #planet.moon-europa,
+#planet.moon-titan, #planet.moon-triton, #planet.moon-charon {
+    width: 360px;
+    height: 360px;
+}
+#planet.moon-phobos { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Cpath d='M10 50 Q8 26 30 16 Q54 6 76 18 Q96 32 90 56 Q84 82 56 90 Q22 94 10 50 Z'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23b3a699'/%3E%3Cstop offset='1' stop-color='%234a423c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Ccircle cx='36' cy='40' r='13' fill='%23000' opacity='0.35'/%3E%3Cpath d='M23 40 A13 13 0 0 1 49 40' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='2.2'/%3E%3Ccircle cx='64' cy='34' r='5' fill='%23000' opacity='0.3'/%3E%3Cpath d='M59 34 A5 5 0 0 1 69 34' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.8'/%3E%3Ccircle cx='62' cy='64' r='7' fill='%23000' opacity='0.3'/%3E%3Cpath d='M55 64 A7 7 0 0 1 69 64' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='1.2'/%3E%3Ccircle cx='30' cy='66' r='4' fill='%23000' opacity='0.3'/%3E%3Cpath d='M26 66 A4 4 0 0 1 34 66' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.7'/%3E%3Ccircle cx='78' cy='52' r='3.6' fill='%23000' opacity='0.3'/%3E%3Cpath d='M74.4 52 A3.6 3.6 0 0 1 81.6 52' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.6'/%3E%3Ccircle cx='48' cy='22' r='3' fill='%23000' opacity='0.3'/%3E%3Cpath d='M45 22 A3 3 0 0 1 51 22' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.6'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3C/svg%3E"); --glow: rgba(190, 170, 150, 0.35); }
+#planet.moon-io     { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23f7e87a'/%3E%3Cstop offset='1' stop-color='%23c98a1b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Cellipse cx='30' cy='34' rx='14' ry='9' fill='%23fff7b0' opacity='.45'/%3E%3Cellipse cx='68' cy='64' rx='16' ry='10' fill='%23e0561b' opacity='.35'/%3E%3Ccircle cx='56' cy='44' r='8' fill='%23c8321b' opacity='.9'/%3E%3Ccircle cx='56' cy='44' r='4.6' fill='%232a1a10'/%3E%3Ccircle cx='28' cy='64' r='4' fill='%232a1a10'/%3E%3Ccircle cx='78' cy='34' r='3.4' fill='%232a1a10'/%3E%3Ccircle cx='40' cy='80' r='3' fill='%232a1a10'/%3E%3Ccircle cx='20' cy='44' r='2.6' fill='%23e0561b'/%3E%3Ccircle cx='70' cy='84' r='3' fill='%232a1a10'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%23fff0a0' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E");     --glow: rgba(255, 220, 80, 0.55); }
+#planet.moon-europa { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23fbf8f0'/%3E%3Cstop offset='1' stop-color='%23c2b39f'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Cg stroke='%23a8512f' stroke-opacity='.65' stroke-width='1.3' fill='none' stroke-linecap='round'%3E%3Cpath d='M6 38 Q34 46 60 34 T98 44'/%3E%3Cpath d='M20 8 Q30 40 52 56 T74 96'/%3E%3Cpath d='M0 70 Q30 60 62 70 T100 62'/%3E%3Cpath d='M80 6 Q70 30 84 54'/%3E%3Cpath d='M40 12 Q46 30 36 48'/%3E%3C/g%3E%3Cellipse cx='60' cy='56' rx='9' ry='6' fill='%23b8754f' opacity='.35'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%23ffffff' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E"); --glow: rgba(200, 230, 255, 0.5); }
+#planet.moon-titan  { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23f6bd58'/%3E%3Cstop offset='1' stop-color='%23b8681c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Cellipse cx='50' cy='22' rx='46' ry='9' fill='%23ffd98a' opacity='.5'/%3E%3Cellipse cx='50' cy='62' rx='46' ry='12' fill='%238a4a10' opacity='.3'/%3E%3Cellipse cx='36' cy='40' rx='20' ry='7' fill='%23fff0c0' opacity='.2'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%23ffd070' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E");  --glow: rgba(255, 170, 60, 0.6); }
+#planet.moon-triton { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23f1e4e0'/%3E%3Cstop offset='1' stop-color='%23a38f94'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Cellipse cx='50' cy='92' rx='38' ry='20' fill='%23f3b6b8' opacity='.8'/%3E%3Cellipse cx='60' cy='70' rx='16' ry='7' fill='%23e59aa0' opacity='.45'/%3E%3Cg fill='%237a6670' opacity='.35'%3E%3Ccircle cx='24' cy='34' r='2.2'/%3E%3Ccircle cx='34' cy='28' r='1.8'/%3E%3Ccircle cx='30' cy='44' r='2'/%3E%3Ccircle cx='64' cy='36' r='2.2'/%3E%3Ccircle cx='74' cy='46' r='1.8'/%3E%3Ccircle cx='54' cy='50' r='2'/%3E%3Ccircle cx='42' cy='58' r='1.6'/%3E%3C/g%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%23f6e6e4' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E"); --glow: rgba(255, 200, 210, 0.45); }
+#planet.moon-charon { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/clipPath%3E%3CradialGradient id='sh' cx='32%25' cy='28%25' r='92%25'%3E%3Cstop offset='.38' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.82'/%3E%3C/radialGradient%3E%3CradialGradient id='hl' cx='30%25' cy='24%25' r='36%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.36'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='35%25' cy='30%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23cfcfd4'/%3E%3Cstop offset='1' stop-color='%236a6a72'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Crect width='100' height='100' fill='url(%23b)'/%3E%3Cellipse cx='50' cy='4' rx='30' ry='16' fill='%237a3d2f' opacity='.8'/%3E%3Ccircle cx='30' cy='52' r='8' fill='%23000' opacity='0.3'/%3E%3Cpath d='M22 52 A8 8 0 0 1 38 52' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='1.3'/%3E%3Ccircle cx='66' cy='60' r='6' fill='%23000' opacity='0.3'/%3E%3Cpath d='M60 60 A6 6 0 0 1 72 60' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='1.0'/%3E%3Ccircle cx='46' cy='76' r='5' fill='%23000' opacity='0.3'/%3E%3Cpath d='M41 76 A5 5 0 0 1 51 76' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.8'/%3E%3Ccircle cx='76' cy='38' r='4' fill='%23000' opacity='0.3'/%3E%3Cpath d='M72 38 A4 4 0 0 1 80 38' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='0.7'/%3E%3Crect width='100' height='100' fill='url(%23sh)'/%3E%3Crect width='100' height='100' fill='url(%23hl)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='47.4' fill='none' stroke='%23d8d8dc' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E"); --glow: rgba(200, 200, 215, 0.35); }
+
+/* ---------- Deep cosmos (after Level 34) ---------- */
+#planet.planet-rogue {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='cp'%3E%3Ccircle cx='50' cy='50' r='46'/%3E%3C/clipPath%3E%3CradialGradient id='b' cx='50%25' cy='50%25' r='65%25'%3E%3Cstop offset='0' stop-color='%23232946'/%3E%3Cstop offset='.7' stop-color='%23101324'/%3E%3Cstop offset='1' stop-color='%2304050c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path='url(%23cp)'%3E%3Ccircle cx='50' cy='50' r='46' fill='url(%23b)'/%3E%3Cpath d='M16 42 L34 46 L48 36 L66 44 L84 34' stroke='%2359a5ff' stroke-opacity='.45' stroke-width='1.5' fill='none'/%3E%3Cpath d='M22 66 L44 62 L58 72 L78 64' stroke='%23ff5a36' stroke-opacity='.65' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='58' cy='72' r='3' fill='%23ff7b4a' opacity='.75'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='45.4' fill='none' stroke='%234a62a8' stroke-opacity='.5' stroke-width='1.2'/%3E%3C/svg%3E");
+    --glow: rgba(70, 100, 200, 0.45);
 }
 
-.planet-venus {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23e6c229'/%3E%3Cpath d='M10 50 Q 50 20 90 50' stroke='%23d4a017' stroke-width='5' fill='none' opacity='0.5'/%3E%3C/svg%3E");
+#planet.planet-binary {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120'%3E%3Cdefs%3E%3CradialGradient id='s1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.38' stop-color='%238ce8ff'/%3E%3Cstop offset='.72' stop-color='%232f7fff' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%232f7fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='s2'%3E%3Cstop offset='0' stop-color='%23fff6d6'/%3E%3Cstop offset='.42' stop-color='%23ffb347'/%3E%3Cstop offset='.76' stop-color='%23ff4d1f' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23ff4d1f' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M58 58 Q100 38 142 62' stroke='%23ffd89a' stroke-opacity='.45' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M58 58 Q100 44 142 62' stroke='%23ffffff' stroke-opacity='.5' stroke-width='2' fill='none'/%3E%3Ccircle cx='58' cy='56' r='42' fill='url(%23s1)'/%3E%3Ccircle cx='58' cy='56' r='20' fill='%23e8fbff'/%3E%3Ccircle cx='144' cy='64' r='34' fill='url(%23s2)'/%3E%3Ccircle cx='144' cy='64' r='15' fill='%23fff1c2'/%3E%3C/svg%3E");
+    width: 760px;
+    --glow: rgba(140, 210, 255, 0.7);
 }
 
-.planet-earth {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23287ab8'/%3E%3Cpath d='M20 40 Q 40 20 60 40 T 90 60' stroke='%233cb371' stroke-width='15' fill='none'/%3E%3C/svg%3E");
+#planet.planet-neutron {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3CradialGradient id='core'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.35' stop-color='%2399f8ff'/%3E%3Cstop offset='.7' stop-color='%2300bfff' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%2300bfff' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='beam' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300f3ff' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23e6ffff' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='%2300f3ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cline x1='14' y1='14' x2='106' y2='106' stroke='url(%23beam)' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='14' y1='14' x2='106' y2='106' stroke='%23ffffff' stroke-opacity='.75' stroke-width='2'/%3E%3Cellipse cx='60' cy='60' rx='46' ry='18' fill='none' stroke='%2388f0ff' stroke-opacity='.45' stroke-width='1.3' transform='rotate(-45 60 60)'/%3E%3Cellipse cx='60' cy='60' rx='32' ry='12' fill='none' stroke='%2388f0ff' stroke-opacity='.55' stroke-width='1.3' transform='rotate(-45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='26' fill='url(%23core)'/%3E%3Ccircle cx='60' cy='60' r='10' fill='%23ffffff'/%3E%3C/svg%3E");
+    width: 480px;
+    height: 480px;
+    --glow: rgba(0, 243, 255, 0.9);
+    animation: pulsarPulse 0.8s ease-in-out infinite alternate;
+}
+@keyframes pulsarPulse {
+    from { filter: drop-shadow(0 0 24px rgba(0, 243, 255, 0.7)) brightness(0.95); }
+    to   { filter: drop-shadow(0 0 48px rgba(180, 255, 255, 1)) brightness(1.25); }
 }
 
-.planet-moon {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23d3d3d3'/%3E%3Ccircle cx='40' cy='40' r='8' fill='%23a9a9a9'/%3E%3Ccircle cx='70' cy='70' r='12' fill='%23a9a9a9'/%3E%3C/svg%3E");
+#planet.planet-blackhole {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140'%3E%3Cdefs%3E%3CradialGradient id='ring'%3E%3Cstop offset='.36' stop-color='%23000000'/%3E%3Cstop offset='.48' stop-color='%23ffdd99'/%3E%3Cstop offset='.62' stop-color='%23ff7b1c'/%3E%3Cstop offset='.82' stop-color='%23a81818' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='100' cy='70' rx='92' ry='24' fill='none' stroke='%23ff6a1a' stroke-opacity='.6' stroke-width='10' transform='rotate(-10 100 70)'/%3E%3Ccircle cx='100' cy='70' r='48' fill='url(%23ring)'/%3E%3Ccircle cx='100' cy='70' r='28' fill='%23000000' stroke='%23ffe6b0' stroke-opacity='.85' stroke-width='1.5'/%3E%3Cellipse cx='100' cy='73' rx='88' ry='18' fill='none' stroke='%23fff0c8' stroke-opacity='.85' stroke-width='3.2' transform='rotate(-10 100 70)'/%3E%3C/svg%3E");
+    width: 760px;
+    --glow: rgba(255, 110, 30, 0.85);
 }
 
-.planet-mars {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23c1440e'/%3E%3C/svg%3E");
+#planet.planet-tripping {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3CradialGradient id='warp'%3E%3Cstop offset='.12' stop-color='%23000'/%3E%3Cstop offset='.28' stop-color='%23ff2bd6'/%3E%3Cstop offset='.46' stop-color='%2300f3ff'/%3E%3Cstop offset='.64' stop-color='%23ffe45e'/%3E%3Cstop offset='.82' stop-color='%237a4bff'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='56' fill='url(%23warp)' opacity='.85'/%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='%23ffffff' stroke-opacity='.45' stroke-width='2' stroke-dasharray='8 6'/%3E%3Ccircle cx='60' cy='60' r='30' fill='none' stroke='%2300f3ff' stroke-opacity='.75' stroke-width='2.5' stroke-dasharray='5 5'/%3E%3Ccircle cx='60' cy='60' r='16' fill='%23000000' stroke='%23ff2bd6' stroke-width='2'/%3E%3C/svg%3E");
+    width: 680px;
+    height: 680px;
+    --glow: rgba(255, 43, 214, 0.9);
+    animation: wormholeSpin 4s linear infinite;
 }
 
-.planet-jupiter {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23d8ca9d'/%3E%3Crect x='2' y='30' width='96' height='10' fill='%23a59186'/%3E%3Crect x='2' y='60' width='96' height='10' fill='%23a59186'/%3E%3Ccircle cx='70' cy='65' r='6' fill='%238b4513'/%3E%3C/svg%3E");
+#planet.planet-wormhole {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3CradialGradient id='wh'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.22' stop-color='%2399f8ff'/%3E%3Cstop offset='.48' stop-color='%235a3cff'/%3E%3Cstop offset='.78' stop-color='%2300f3ff' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='58' fill='url(%23wh)'/%3E%3Cellipse cx='60' cy='60' rx='50' ry='36' fill='none' stroke='%2300f3ff' stroke-opacity='.7' stroke-width='2'/%3E%3Cellipse cx='60' cy='60' rx='36' ry='26' fill='none' stroke='%23ff88f8' stroke-opacity='.75' stroke-width='2'/%3E%3Cellipse cx='60' cy='60' rx='22' ry='15' fill='none' stroke='%23ffffff' stroke-opacity='.9' stroke-width='2'/%3E%3C/svg%3E");
+    width: 720px;
+    height: 720px;
+    --glow: rgba(120, 240, 255, 0.95);
+    animation: wormholeSpin 2.5s linear infinite;
 }
 
-.planet-saturn {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Ccircle cx='100' cy='50' r='35' fill='%23ead6b8'/%3E%3Cellipse cx='100' cy='50' rx='80' ry='20' fill='none' stroke='%23cba' stroke-width='10'/%3E%3C/svg%3E");
-    width: 800px !important;
-    /* Wider for rings */
+@keyframes wormholeSpin {
+    from { transform: translateX(-50%) rotate(0deg) scale(1); }
+    50%  { transform: translateX(-50%) rotate(180deg) scale(1.06); }
+    to   { transform: translateX(-50%) rotate(360deg) scale(1); }
 }
 
-.planet-uranus {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23d1e7e7'/%3E%3C/svg%3E");
+/* ---------- Alternate Universe (Funny Things) ---------- */
+#planet.alt-duck {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M22 72 Q20 50 44 50 Q56 50 62 56 Q72 56 88 52 Q98 52 94 68 Q90 92 56 94 Q24 94 22 72 Z' fill='%23ffe135' stroke='%23d49b00' stroke-width='2'/%3E%3Ccircle cx='46' cy='40' r='20' fill='%23ffe135' stroke='%23d49b00' stroke-width='2'/%3E%3Cpath d='M16 40 Q26 35 32 42 Q26 48 16 44 Z' fill='%23ff7b00' stroke='%23c45200' stroke-width='1.5'/%3E%3Crect x='30' y='31' width='13' height='8' rx='2' fill='%23111'/%3E%3Crect x='46' y='31' width='13' height='8' rx='2' fill='%23111'/%3E%3Cline x1='43' y1='34' x2='46' y2='34' stroke='%23111' stroke-width='2'/%3E%3Cline x1='33' y1='33' x2='38' y2='37' stroke='%23fff' stroke-opacity='.6' stroke-width='1.2'/%3E%3Cline x1='49' y1='33' x2='54' y2='37' stroke='%23fff' stroke-opacity='.6' stroke-width='1.2'/%3E%3Cpath d='M48 68 Q64 62 76 72 Q64 82 48 76 Z' fill='%23ffd000' stroke='%23d49b00' stroke-width='1.5'/%3E%3C/svg%3E");
+    width: 480px;
+    height: 480px;
+    --glow: rgba(255, 225, 60, 0.75);
 }
 
-.planet-neptune {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%234b70dd'/%3E%3C/svg%3E");
+#planet.alt-pizza {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='47' fill='%23d98b3a'/%3E%3Ccircle cx='50' cy='50' r='40' fill='%23d62828'/%3E%3Ccircle cx='50' cy='50' r='37' fill='%23ffd65a'/%3E%3Ccircle cx='34' cy='34' r='6.5' fill='%23b51f1f'/%3E%3Ccircle cx='62' cy='32' r='7' fill='%23b51f1f'/%3E%3Ccircle cx='48' cy='54' r='6.5' fill='%23b51f1f'/%3E%3Ccircle cx='30' cy='62' r='6' fill='%23b51f1f'/%3E%3Ccircle cx='68' cy='64' r='6.5' fill='%23b51f1f'/%3E%3Ccircle cx='46' cy='26' r='3' fill='%232e6f2e'/%3E%3Ccircle cx='72' cy='48' r='3' fill='%232e6f2e'/%3E%3Ccircle cx='44' cy='74' r='3' fill='%232e6f2e'/%3E%3Cline x1='50' y1='6' x2='50' y2='94' stroke='%23c47f20' stroke-opacity='.45' stroke-width='1.2'/%3E%3Cline x1='6' y1='50' x2='94' y2='50' stroke='%23c47f20' stroke-opacity='.45' stroke-width='1.2'/%3E%3C/svg%3E");
+    --glow: rgba(255, 190, 60, 0.65);
 }
 
-.planet-pluto {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='20' fill='%23e3e3e3'/%3E%3C/svg%3E");
+#planet.alt-cat {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='24,50 18,14 48,32' fill='%23a6a8b8' stroke='%234a4d60' stroke-width='2'/%3E%3Cpolygon points='96,50 102,14 72,32' fill='%23a6a8b8' stroke='%234a4d60' stroke-width='2'/%3E%3Cpolygon points='26,44 23,22 42,33' fill='%23ff9ebb'/%3E%3Cpolygon points='94,44 97,22 78,33' fill='%23ff9ebb'/%3E%3Ccircle cx='60' cy='66' r='42' fill='%23b8bac8' stroke='%234a4d60' stroke-width='2'/%3E%3Ccircle cx='43' cy='62' r='9' fill='%23fff'/%3E%3Ccircle cx='77' cy='62' r='9' fill='%23fff'/%3E%3Ccircle cx='43' cy='62' r='5' fill='%23ff2bd6'/%3E%3Ccircle cx='77' cy='62' r='5' fill='%23ff2bd6'/%3E%3Cline x1='33' y1='50' x2='52' y2='56' stroke='%23222' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='87' y1='50' x2='68' y2='56' stroke='%23222' stroke-width='3' stroke-linecap='round'/%3E%3Cpolygon points='55,73 65,73 60,79' fill='%23ff6b9d'/%3E%3Cpath d='M52 84 Q60 79 68 84' fill='none' stroke='%23333' stroke-width='2.2' stroke-linecap='round'/%3E%3Cline x1='16' y1='70' x2='34' y2='72' stroke='%23333' stroke-width='1.5'/%3E%3Cline x1='16' y1='78' x2='34' y2='76' stroke='%23333' stroke-width='1.5'/%3E%3Cline x1='104' y1='70' x2='86' y2='72' stroke='%23333' stroke-width='1.5'/%3E%3Cline x1='104' y1='78' x2='86' y2='76' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E");
+    width: 480px;
+    height: 480px;
+    --glow: rgba(255, 80, 210, 0.7);
 }
 
-.planet-nebula {
-    background-image: none;
+#planet.alt-banana {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M26 88 Q74 96 96 28 Q84 22 78 28 Q62 70 22 76 Z' fill='%23ffe642' stroke='%23c49600' stroke-width='2.4' stroke-linejoin='round'/%3E%3Crect x='84' y='20' width='8' height='10' rx='2' fill='%237a541a' transform='rotate(28 88 25)'/%3E%3Ccircle cx='58' cy='72' r='6' fill='%23fff'/%3E%3Ccircle cx='70' cy='62' r='6' fill='%23fff'/%3E%3Ccircle cx='59' cy='73' r='2.8' fill='%23111'/%3E%3Ccircle cx='69' cy='61' r='2.8' fill='%23111'/%3E%3Ccircle cx='28' cy='34' r='9' fill='%234aa6f5'/%3E%3Cpath d='M23 32 Q28 28 33 34' stroke='%234cd964' stroke-width='3' fill='none'/%3E%3C/svg%3E");
+    width: 480px;
+    height: 480px;
+    --glow: rgba(255, 230, 80, 0.65);
 }
 
-/* Star overlay for depth */
+#planet.alt-toiletpaper {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M78 52 L106 88 L82 96 L58 68 Z' fill='%23f5f7ff' stroke='%23c8d0e4' stroke-width='2'/%3E%3Crect x='24' y='30' width='56' height='48' rx='8' fill='%23ffffff' stroke='%23c8d0e4' stroke-width='2'/%3E%3Cellipse cx='52' cy='30' rx='28' ry='11' fill='%23eef2fc' stroke='%23c8d0e4' stroke-width='2'/%3E%3Cellipse cx='52' cy='30' rx='10' ry='4.5' fill='%238c7b6b'/%3E%3Cline x1='74' y1='64' x2='92' y2='76' stroke='%23b8c4dc' stroke-dasharray='3 3' stroke-width='1.5'/%3E%3Ccircle cx='44' cy='52' r='3.5' fill='%23222'/%3E%3Ccircle cx='60' cy='52' r='3.5' fill='%23222'/%3E%3Cpath d='M46 60 Q52 65 58 60' fill='none' stroke='%23222' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    width: 480px;
+    height: 480px;
+    --glow: rgba(220, 240, 255, 0.7);
+}
+
+/* ---------- Special zone modes ---------- */
+#gameArea.mode-tripping::before {
+    animation: nebulaDrift 12s ease-in-out infinite alternate, tripHue 3.5s linear infinite;
+}
+#gameArea.mode-tripping #stars {
+    animation: starMove 2.8s linear infinite, tripHue 4s linear infinite;
+}
+@keyframes tripHue {
+    from { filter: hue-rotate(0deg) saturate(1.8); }
+    to   { filter: hue-rotate(360deg) saturate(1.8); }
+}
+
+#gameArea.mode-wormhole {
+    background:
+        radial-gradient(circle at 50% 65%, rgba(0, 243, 255, 0.34), transparent 60%),
+        radial-gradient(ellipse at 50% 25%, rgba(160, 75, 255, 0.35), transparent 65%),
+        linear-gradient(180deg, #09052b 0%, #140b4a 55%, #050a28 100%);
+}
+
+#gameArea.mode-funny {
+    background:
+        radial-gradient(ellipse at 22% 18%, rgba(255, 110, 210, 0.36), transparent 52%),
+        radial-gradient(ellipse at 82% 70%, rgba(0, 235, 210, 0.3), transparent 52%),
+        radial-gradient(ellipse at 50% 105%, rgba(255, 220, 80, 0.24), transparent 55%),
+        linear-gradient(180deg, #1b0b3b 0%, #122952 55%, #231047 100%);
+}
+
+/* Funny entity reskins inside the Alternate Universe */
+#gameArea.mode-funny .asteroid {
+    /* Space Donut */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23e09f5a' stroke='%238c521b' stroke-width='2'/%3E%3Cpath d='M10 30 Q14 10 32 9 Q52 10 54 30 Q50 38 42 35 Q36 42 26 36 Q16 42 10 30 Z' fill='%23ff70c8'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%231b0b3b' stroke='%238c521b' stroke-width='2'/%3E%3Cline x1='20' y1='18' x2='24' y2='21' stroke='%23ffe45e' stroke-width='2.6' stroke-linecap='round'/%3E%3Cline x1='40' y1='16' x2='44' y2='20' stroke='%2300f3ff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cline x1='44' y1='27' x2='48' y2='25' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cline x1='16' y1='26' x2='20' y2='28' stroke='%237dff6b' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    filter: drop-shadow(0 0 8px rgba(255, 112, 200, 0.7));
+}
+
+#gameArea.mode-funny .alien {
+    /* Googly-Eyed Flying Taco */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 44 Q14 18 32 18 Q50 18 56 44 Z' fill='%234cd964'/%3E%3Ccircle cx='22' cy='24' r='4' fill='%23ff3b30'/%3E%3Ccircle cx='42' cy='25' r='4' fill='%23ff3b30'/%3E%3Cpath d='M6 42 Q10 22 32 22 Q54 22 58 42 Q32 48 6 42 Z' fill='%23ffd24d' stroke='%23c48610' stroke-width='2'/%3E%3Ccircle cx='25' cy='33' r='4.6' fill='%23fff'/%3E%3Ccircle cx='39' cy='33' r='4.6' fill='%23fff'/%3E%3Ccircle cx='26' cy='34' r='2.2' fill='%23111'/%3E%3Ccircle cx='38' cy='32' r='2.2' fill='%23111'/%3E%3C/svg%3E");
+    filter: drop-shadow(0 0 8px rgba(255, 210, 77, 0.85));
+}
+
+#gameArea.mode-funny .ship {
+    /* Flying Space Toaster */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M18 12 Q24 6 30 12 L29 24 L19 24 Z' fill='%23e0a85a' stroke='%238c581a' stroke-width='1.6'/%3E%3Cpath d='M34 12 Q40 6 46 12 L45 24 L35 24 Z' fill='%23e0a85a' stroke='%238c581a' stroke-width='1.6'/%3E%3Crect x='12' y='22' width='40' height='28' rx='7' fill='%23cfd9eb' stroke='%235a6884' stroke-width='2'/%3E%3Crect x='16' y='26' width='12' height='18' rx='3' fill='%23ffffff' opacity='.5'/%3E%3Crect x='52' y='32' width='6' height='4' rx='1' fill='%23ff3b5c'/%3E%3Ccircle cx='26' cy='35' r='3' fill='%23111'/%3E%3Ccircle cx='38' cy='35' r='3' fill='%23111'/%3E%3Cpath d='M28 42 Q32 45 36 42' fill='none' stroke='%23111' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    filter: drop-shadow(0 0 8px rgba(122, 245, 255, 0.85));
+}
+
+#gameArea.mode-funny .energy-drink {
+    /* Cosmic Boba Cup */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cline x1='38' y1='6' x2='33' y2='24' stroke='%23ff4fd8' stroke-width='4' stroke-linecap='round'/%3E%3Cpolygon points='18,22 46,22 42,56 22,56' fill='%23aef7d8' stroke='%2300b87a' stroke-width='2'/%3E%3Crect x='15' y='18' width='34' height='6' rx='3' fill='%23ffffff'/%3E%3Ccircle cx='26' cy='48' r='3' fill='%232e1a12'/%3E%3Ccircle cx='33' cy='50' r='3' fill='%232e1a12'/%3E%3Ccircle cx='38' cy='46' r='3' fill='%232e1a12'/%3E%3Ccircle cx='29' cy='42' r='2.8' fill='%232e1a12'/%3E%3C/svg%3E");
+}
+
+/* ---------- Parallax star field (6 layers, 3 depths) ---------- */
 #stars {
     position: absolute;
     top: 0;
@@ -110,30 +274,31 @@ body {
     height: 100%;
     pointer-events: none;
     background-image:
-        radial-gradient(white, rgba(255, 255, 255, .2) 2px, transparent 3px),
-        radial-gradient(white, rgba(255, 255, 255, .15) 1px, transparent 2px),
-        radial-gradient(white, rgba(255, 255, 255, .1) 2px, transparent 3px);
-    background-size: 550px 550px, 350px 350px, 250px 250px;
-    background-position: 0 0, 40px 60px, 130px 270px;
-    animation: starMove 20s linear infinite;
+        radial-gradient(circle, #fff 0, rgba(255, 255, 255, 0.55) 1px, transparent 2.6px),
+        radial-gradient(circle, #bfe9ff 0, rgba(150, 220, 255, 0.5) 1px, transparent 2.4px),
+        radial-gradient(circle, #fff 0, rgba(255, 255, 255, 0.4) 0.8px, transparent 2px),
+        radial-gradient(circle, #ffe9c4 0, rgba(255, 220, 160, 0.4) 0.8px, transparent 2px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.8) 0, rgba(255, 255, 255, 0.25) 0.7px, transparent 1.5px),
+        radial-gradient(circle, rgba(190, 200, 255, 0.8) 0, rgba(190, 200, 255, 0.25) 0.7px, transparent 1.5px);
+    background-size: 420px 420px, 420px 420px, 270px 270px, 270px 270px, 170px 170px, 170px 170px;
+    background-position: 0 0, 210px 140px, 40px 60px, 170px 190px, 30px 20px, 110px 100px;
+    animation: starMove 14s linear infinite;
     z-index: 2;
 }
 
+/* each layer moves exactly one tile, so the loop is seamless and
+   bigger (closer) layers move faster = parallax */
 @keyframes starMove {
-    from {
-        transform: translateY(0);
-    }
-
-    to {
-        transform: translateY(550px);
-    }
+    from { background-position: 0 0,      210px 140px, 40px 60px,  170px 190px, 30px 20px,  110px 100px; }
+    to   { background-position: 0 420px,  210px 560px, 40px 330px, 170px 460px, 30px 190px, 110px 270px; }
 }
 
 .hyperdrive {
-    animation: starMove 2s linear infinite !important;
-    filter: blur(1px) contrast(150%);
+    animation: starMove 1.6s linear infinite !important;
+    filter: blur(1px) brightness(1.6);
 }
 
+/* ---------- Screen shake ---------- */
 @keyframes shake {
     0% { transform: translate(1px, 1px) rotate(0deg); }
     10% { transform: translate(-1px, -2px) rotate(-1deg); }
@@ -147,27 +312,44 @@ body {
     90% { transform: translate(1px, 2px) rotate(0deg); }
     100% { transform: translate(1px, -2px) rotate(-1deg); }
 }
+.shake { animation: shake 0.3s cubic-bezier(.36, .07, .19, .97) both; }
 
-.shake {
-    animation: shake 0.3s cubic-bezier(.36,.07,.19,.97) both;
-}
-
+/* ---------- Player ---------- */
 #player {
     width: 50px;
     height: 50px;
-    /* Astronaut SVG Data URI */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23fff' d='M32 2C18.7 2 8 12.7 8 26c0 6.1 2.3 11.6 6 15.9V52c0 2.2 1.8 4 4 4h4v6h20v-6h4c2.2 0 4-1.8 4-4V41.9c3.7-4.3 6-9.8 6-15.9 0-13.3-10.7-24-24-24zm0 10c6.6 0 12 5.4 12 12s-5.4 12-12 12-12-5.4-12-12 5.4-12 12-12z'/%3E%3Cpath fill='%2300f3ff' d='M32 16c-4.4 0-8 3.6-8 8s3.6 8 8 8 8-3.6 8-8-3.6-8-8-8z'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cdefs%3E %3ClinearGradient id='suit' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23aebbdc'/%3E%3C/linearGradient%3E %3CradialGradient id='visor' cx='34%25' cy='28%25' r='85%25'%3E%3Cstop offset='0' stop-color='%238ff8ff'/%3E%3Cstop offset='.4' stop-color='%231f78c4'/%3E%3Cstop offset='1' stop-color='%230a1030'/%3E%3C/radialGradient%3E %3ClinearGradient id='pack' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%233b4766'/%3E%3Cstop offset='.5' stop-color='%237a88aa'/%3E%3Cstop offset='1' stop-color='%233b4766'/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect x='8' y='28' width='11' height='24' rx='5' fill='url(%23pack)'/%3E %3Crect x='45' y='28' width='11' height='24' rx='5' fill='url(%23pack)'/%3E %3Ccircle cx='13.5' cy='52' r='3' fill='%2300f3ff' opacity='.9'/%3E %3Ccircle cx='50.5' cy='52' r='3' fill='%2300f3ff' opacity='.9'/%3E %3Cpath d='M19 33 Q9 31 8 21' stroke='url(%23suit)' stroke-width='7' stroke-linecap='round' fill='none'/%3E %3Cpath d='M45 33 Q55 31 56 21' stroke='url(%23suit)' stroke-width='7' stroke-linecap='round' fill='none'/%3E %3Ccircle cx='8' cy='19' r='4.2' fill='%23ff8a3d'/%3E %3Ccircle cx='56' cy='19' r='4.2' fill='%23ff8a3d'/%3E %3Crect x='22' y='46' width='8.5' height='13' rx='3.5' fill='url(%23suit)'/%3E %3Crect x='33.5' y='46' width='8.5' height='13' rx='3.5' fill='url(%23suit)'/%3E %3Crect x='21' y='55' width='10.5' height='7' rx='3' fill='%23ff8a3d'/%3E %3Crect x='32.5' y='55' width='10.5' height='7' rx='3' fill='%23ff8a3d'/%3E %3Crect x='17' y='28' width='30' height='25' rx='10' fill='url(%23suit)'/%3E %3Crect x='25' y='36' width='14' height='9' rx='2.5' fill='%230a1030'/%3E %3Ccircle cx='29' cy='40.5' r='1.8' fill='%2300f3ff'/%3E %3Ccircle cx='35' cy='40.5' r='1.8' fill='%23ff2bd6'/%3E %3Cpath d='M17 31 Q32 38 47 31' stroke='%23ff8a3d' stroke-width='2.4' fill='none'/%3E %3Ccircle cx='32' cy='19' r='15.5' fill='url(%23suit)'/%3E %3Cellipse cx='32' cy='20' rx='11' ry='9.5' fill='url(%23visor)'/%3E %3Cellipse cx='27.5' cy='16.5' rx='4.2' ry='2.2' fill='%23fff' opacity='.65' transform='rotate(-22 27.5 16.5)'/%3E %3Ccircle cx='36.5' cy='24' r='1.2' fill='%238ff8ff' opacity='.8'/%3E %3C/svg%3E");
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
     position: absolute;
     bottom: 20px;
     left: 375px;
-    filter: drop-shadow(0 0 5px var(--primary-color));
-    transition: left 0.05s linear;
+    filter: drop-shadow(0 0 6px rgba(0, 243, 255, 0.75));
     z-index: 10;
 }
 
+/* jet flame under the boots (sized to fit inside the 20px bottom clearance) */
+#player::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 94%;
+    width: 16px;
+    height: 22px;
+    margin-left: -8px;
+    background: linear-gradient(to bottom, #ffffff 0%, #b8fbff 22%, #00b4ff 62%, rgba(0, 120, 255, 0) 100%);
+    border-radius: 50% 50% 55% 55% / 14% 14% 86% 86%;
+    transform-origin: top center;
+    animation: flame 0.11s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+@keyframes flame {
+    from { transform: scaleY(0.75) scaleX(0.9); opacity: 0.85; }
+    to   { transform: scaleY(1.15) scaleX(1.05); opacity: 1; }
+}
+
+/* ---------- Enemies & pickups ---------- */
 .entity {
     width: 50px;
     height: 50px;
@@ -179,66 +361,136 @@ body {
 }
 
 .asteroid {
-    /* Asteroid SVG */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23888' d='M32 4l-8 6-10-2-6 10-8 4 4 12-2 10 10 8 4 8 12-2 8 6 10-4 6-10-2-12 8-8-6-10-10-2z'/%3E%3Ccircle cx='20' cy='20' r='4' fill='%23666'/%3E%3Ccircle cx='44' cy='40' r='6' fill='%23666'/%3E%3C/svg%3E");
-    filter: drop-shadow(0 0 5px rgba(255, 100, 100, 0.5));
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cdefs%3E %3CradialGradient id='r' cx='34%25' cy='28%25' r='90%25'%3E%3Cstop offset='0' stop-color='%23d6c6b2'/%3E%3Cstop offset='.5' stop-color='%238a7a6c'/%3E%3Cstop offset='1' stop-color='%232a221e'/%3E%3C/radialGradient%3E %3CradialGradient id='c' cx='40%25' cy='35%25' r='75%25'%3E%3Cstop offset='0' stop-color='%233c322c'/%3E%3Cstop offset='1' stop-color='%231d1815'/%3E%3C/radialGradient%3E %3C/defs%3E %3Cpath d='M30 4 L45 8 L57 19 L61 34 L54 49 L42 59 L25 61 L11 52 L4 37 L8 21 L18 9 Z' fill='url(%23r)' stroke='%233a2f29' stroke-width='2.4' stroke-linejoin='round'/%3E %3Cellipse cx='22' cy='24' rx='8' ry='6.5' fill='url(%23c)'/%3E%3Cpath d='M14 24 A8 6.5 0 0 1 30 24' fill='none' stroke='%23fff' stroke-opacity='.28' stroke-width='1.4'/%3E %3Cellipse cx='42' cy='41' rx='9' ry='7.5' fill='url(%23c)'/%3E%3Cpath d='M33 41 A9 7.5 0 0 1 51 41' fill='none' stroke='%23fff' stroke-opacity='.25' stroke-width='1.4'/%3E %3Cellipse cx='38' cy='17' rx='4' ry='3.2' fill='url(%23c)'/%3E%3Cellipse cx='20' cy='46' rx='4.5' ry='3.6' fill='url(%23c)'/%3E %3Cpath d='M14 14 Q22 8 32 9' stroke='%23fff' stroke-opacity='.3' stroke-width='2' fill='none' stroke-linecap='round'/%3E %3C/svg%3E");
+    filter: drop-shadow(0 0 5px rgba(255, 140, 90, 0.4));
 }
 
 .alien {
-    /* Alien SVG */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%230f0' d='M32 8c-11 0-20 7-20 18 0 6 3 11 8 14v10h24v-10c5-3 8-8 8-14 0-11-9-18-20-18zm-8 16c2.2 0 4 1.8 4 4s-1.8 4-4 4-4-1.8-4-4 1.8-4 4-4zm16 0c2.2 0 4 1.8 4 4s-1.8 4-4 4-4-1.8-4-4 1.8-4 4-4z'/%3E%3C/svg%3E");
-    filter: drop-shadow(0 0 8px #0f0);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cdefs%3E %3CradialGradient id='dome' cx='38%25' cy='25%25' r='85%25'%3E%3Cstop offset='0' stop-color='%23e8fffa' stop-opacity='.95'/%3E%3Cstop offset='.5' stop-color='%2352e8d0' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23127a8a' stop-opacity='.85'/%3E%3C/radialGradient%3E %3ClinearGradient id='disc' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffa8f4'/%3E%3Cstop offset='.45' stop-color='%23c42be0'/%3E%3Cstop offset='1' stop-color='%234a1a96'/%3E%3C/linearGradient%3E %3CradialGradient id='glow' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23ffe66b' stop-opacity='.9'/%3E%3Cstop offset='1' stop-color='%23ffe66b' stop-opacity='0'/%3E%3C/radialGradient%3E %3C/defs%3E %3Cpath d='M16 44 Q32 62 48 44 Z' fill='%232c0f66'/%3E %3Cpath d='M18 33 Q17 7 32 7 Q47 7 46 33 Z' fill='url(%23dome)'/%3E %3Cellipse cx='32' cy='21' rx='5.6' ry='7' fill='%237dff6b'/%3E %3Cellipse cx='30' cy='20' rx='1.6' ry='2.2' fill='%230b2a10' transform='rotate(-15 30 20)'/%3E %3Cellipse cx='34.4' cy='20' rx='1.6' ry='2.2' fill='%230b2a10' transform='rotate(15 34.4 20)'/%3E %3Cellipse cx='32' cy='37' rx='29' ry='10.5' fill='url(%23disc)' stroke='%232c0f66' stroke-width='1.6'/%3E %3Cpath d='M8 35 Q32 29 56 35' stroke='%23fff' stroke-opacity='.4' stroke-width='1.6' fill='none'/%3E %3Ccircle cx='13' cy='39' r='4.5' fill='url(%23glow)'/%3E%3Ccircle cx='24' cy='42' r='4.5' fill='url(%23glow)'/%3E%3Ccircle cx='40' cy='42' r='4.5' fill='url(%23glow)'/%3E%3Ccircle cx='51' cy='39' r='4.5' fill='url(%23glow)'/%3E %3Ccircle cx='13' cy='39' r='1.9' fill='%23fff3a0'/%3E%3Ccircle cx='24' cy='42' r='1.9' fill='%23fff3a0'/%3E%3Ccircle cx='32' cy='43.5' r='1.9' fill='%23fff3a0'/%3E%3Ccircle cx='40' cy='42' r='1.9' fill='%23fff3a0'/%3E%3Ccircle cx='51' cy='39' r='1.9' fill='%23fff3a0'/%3E %3C/svg%3E");
+    filter: drop-shadow(0 0 9px rgba(255, 43, 214, 0.85));
 }
 
 .ship {
-    /* Ship SVG */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23aaa' d='M32 4L12 56h40L32 4z'/%3E%3Cpath fill='%23f00' d='M32 20l-4 10h8l-4-10z'/%3E%3C/svg%3E");
-    filter: drop-shadow(0 0 5px #aaa);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cdefs%3E %3ClinearGradient id='hull' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%237a2410'/%3E%3Cstop offset='.45' stop-color='%23ffb070'/%3E%3Cstop offset='.55' stop-color='%23ff9448'/%3E%3Cstop offset='1' stop-color='%237a2410'/%3E%3C/linearGradient%3E %3ClinearGradient id='wing' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e8691f'/%3E%3Cstop offset='1' stop-color='%236a1e0c'/%3E%3C/linearGradient%3E %3C/defs%3E %3Cpath d='M26 8 Q32 -2 38 8 L36 14 L28 14 Z' fill='%23ffcf5a'/%3E%3Cpath d='M29 9 Q32 1 35 9 Z' fill='%23fff6c8'/%3E %3Cpath d='M25 16 L3 22 L5 34 L11 38 L25 36 Z' fill='url(%23wing)' stroke='%233a0e06' stroke-width='1.4' stroke-linejoin='round'/%3E %3Cpath d='M39 16 L61 22 L59 34 L53 38 L39 36 Z' fill='url(%23wing)' stroke='%233a0e06' stroke-width='1.4' stroke-linejoin='round'/%3E %3Cpath d='M32 8 L41 20 L39 46 L32 61 L25 46 L23 20 Z' fill='url(%23hull)' stroke='%233a0e06' stroke-width='1.6' stroke-linejoin='round'/%3E %3Cellipse cx='32' cy='36' rx='4.2' ry='8' fill='%231a0b14'/%3E%3Cellipse cx='31' cy='33' rx='1.6' ry='3.4' fill='%23ff6a6a' opacity='.85'/%3E %3Ccircle cx='6' cy='28' r='2.2' fill='%23ff2b4d'/%3E%3Ccircle cx='58' cy='28' r='2.2' fill='%23ff2b4d'/%3E %3Cpath d='M32 46 L32 58' stroke='%233a0e06' stroke-width='1.2'/%3E %3C/svg%3E");
+    filter: drop-shadow(0 0 8px rgba(255, 120, 40, 0.8));
 }
 
 .energy-drink {
-    /* Energy Drink SVG - Changed to bright green to improve visibility */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%2300ff88' d='M20 10h24v44H20z'/%3E%3Cpath fill='%23fff' d='M28 20l8 10-8 4 8 10' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E");
-    filter: drop-shadow(0 0 10px #00ff88);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cdefs%3E %3ClinearGradient id='can' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23007a45'/%3E%3Cstop offset='.32' stop-color='%234dffb0'/%3E%3Cstop offset='.62' stop-color='%2300d97a'/%3E%3Cstop offset='1' stop-color='%23006a3c'/%3E%3C/linearGradient%3E %3ClinearGradient id='met' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%238d99ab'/%3E%3Cstop offset='.4' stop-color='%23f1f5fa'/%3E%3Cstop offset='1' stop-color='%238d99ab'/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect x='19' y='12' width='26' height='42' rx='5' fill='url(%23can)'/%3E %3Crect x='20' y='7' width='24' height='8' rx='3.5' fill='url(%23met)'/%3E%3Cellipse cx='32' cy='9.5' rx='6' ry='2' fill='%235c6676'/%3E %3Crect x='20' y='50' width='24' height='6' rx='3' fill='url(%23met)'/%3E %3Crect x='19' y='23' width='26' height='20' fill='%2304281a' opacity='.7'/%3E %3Cpath d='M35 24 L27 34.5 L32 34.5 L29.5 43 L38 31.5 L32.5 31.5 Z' fill='%23ffe45e' stroke='%23fff8c2' stroke-width='.8' stroke-linejoin='round'/%3E %3Cpath d='M23 14 L23 52' stroke='%23fff' stroke-opacity='.4' stroke-width='2' stroke-linecap='round'/%3E %3Cpath d='M52 14 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 z' fill='%23fff' opacity='.9'/%3E %3C/svg%3E");
     width: 40px;
     height: 40px;
+    animation: pickupGreen 0.9s ease-in-out infinite alternate;
 }
 
 .scroll {
-    /* Scroll SVG */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffd700' d='M12 12h40v40H12z'/%3E%3Cpath fill='%23b8860b' d='M16 16h32v4H16zm0 8h32v4H16zm0 8h32v4H16z'/%3E%3C/svg%3E");
-    filter: drop-shadow(0 0 10px var(--gold-color));
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cdefs%3E %3ClinearGradient id='paper' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23e2bf6e'/%3E%3Cstop offset='.25' stop-color='%23fff4c9'/%3E%3Cstop offset='.8' stop-color='%23f1d98e'/%3E%3Cstop offset='1' stop-color='%23d8b25a'/%3E%3C/linearGradient%3E %3ClinearGradient id='rod' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1a8'/%3E%3Cstop offset='.5' stop-color='%23e2a400'/%3E%3Cstop offset='1' stop-color='%238a5a00'/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect x='16' y='14' width='32' height='36' fill='url(%23paper)'/%3E %3Cpath d='M21 24 H43 M21 29 H43 M21 34 H36' stroke='%238a5a1e' stroke-width='1.8' stroke-linecap='round' opacity='.75'/%3E %3Ccircle cx='39' cy='42' r='5.4' fill='%23d4322b'/%3E%3Cpath d='M39 38.4 l1.1 2.4 2.6.3 -1.9 1.8 .5 2.6 -2.3 -1.3 -2.3 1.3 .5 -2.6 -1.9 -1.8 2.6 -.3 z' fill='%23ffe9d0'/%3E %3Crect x='10' y='8' width='44' height='9' rx='4.5' fill='url(%23rod)'/%3E %3Crect x='10' y='47' width='44' height='9' rx='4.5' fill='url(%23rod)'/%3E %3Ccircle cx='10.5' cy='12.5' r='3.4' fill='%238a5a00'/%3E%3Ccircle cx='53.5' cy='12.5' r='3.4' fill='%238a5a00'/%3E%3Ccircle cx='10.5' cy='51.5' r='3.4' fill='%238a5a00'/%3E%3Ccircle cx='53.5' cy='51.5' r='3.4' fill='%238a5a00'/%3E %3C/svg%3E");
     width: 40px;
     height: 40px;
+    animation: pickupGold 0.9s ease-in-out infinite alternate;
 }
 
+@keyframes pickupGreen {
+    from { filter: drop-shadow(0 0 5px rgba(0, 255, 136, 0.7)); transform: scale(0.94); }
+    to   { filter: drop-shadow(0 0 16px rgba(0, 255, 136, 1)) drop-shadow(0 0 4px #fff); transform: scale(1.1); }
+}
+@keyframes pickupGold {
+    from { filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.7)); transform: scale(0.94); }
+    to   { filter: drop-shadow(0 0 16px rgba(255, 215, 0, 1)) drop-shadow(0 0 4px #fff); transform: scale(1.1); }
+}
+
+/* ---------- Weapons & effects ---------- */
+.laser {
+    width: 5px;
+    height: 22px;
+    margin-left: -1px;
+    background: linear-gradient(to top, rgba(0, 243, 255, 0) 0%, #00f3ff 40%, #ffffff 100%);
+    position: absolute;
+    border-radius: 3px;
+    box-shadow: 0 0 8px #00f3ff, 0 0 20px rgba(0, 243, 255, 0.75);
+    z-index: 15;
+}
+
+.invuln { animation: blink 0.2s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.3; } }
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    z-index: 19;
+    pointer-events: none;
+    box-shadow: 0 0 8px 1px rgba(255, 255, 255, 0.85);
+    animation: particleFly 0.55s cubic-bezier(.1, .7, .3, 1) forwards;
+}
+@keyframes particleFly { to { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; } }
+
+.explosion {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background: radial-gradient(circle, #ffffff 0%, #fff3a0 18%, #ffb02e 38%, #ff4d1f 58%, rgba(255, 43, 100, 0.35) 70%, transparent 74%);
+    z-index: 20;
+    animation: explodeAnim 0.35s ease-out forwards;
+    pointer-events: none;
+}
+.explosion::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 220, 150, 0.95);
+    animation: shockwave 0.35s ease-out forwards;
+}
+@keyframes explodeAnim {
+    0%   { transform: scale(0.4); opacity: 1; }
+    100% { transform: scale(2.1); opacity: 0; }
+}
+@keyframes shockwave {
+    0%   { transform: scale(0.6); opacity: 1; }
+    100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* ---------- HUD ---------- */
 .hud {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
-    padding: 15px;
-    box-sizing: border-box;
+    padding: 12px 14px;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     font-family: 'Orbitron', sans-serif;
-    font-size: 16px;
-    text-shadow: 0 0 10px var(--primary-color);
+    font-size: 13px;
+    letter-spacing: 1.5px;
     z-index: 20;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+    background: linear-gradient(to bottom, rgba(2, 4, 20, 0.85), rgba(2, 4, 20, 0));
+    pointer-events: none;
 }
+.hud button { pointer-events: auto; }
 
 .hud-left {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
+    padding: 9px 14px;
+    min-width: 150px;
+    background: var(--panel);
+    border: 1px solid rgba(0, 243, 255, 0.3);
+    border-radius: 12px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 0 18px rgba(0, 243, 255, 0.12), inset 0 0 12px rgba(0, 243, 255, 0.06);
 }
+#score { font-size: 20px; font-weight: 700; color: #fff; text-shadow: 0 0 12px var(--primary-color); }
+#level { color: var(--gold-color); text-shadow: 0 0 8px rgba(255, 215, 0, 0.6); }
+#lives { color: #ff8aa8; }
 
 .hud-center {
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding-top: 4px;
 }
 
 .laser-ui {
@@ -249,111 +501,111 @@ body {
 }
 
 .laser-label {
-    font-size: 12px;
-    color: var(--danger-color);
-    text-shadow: 0 0 5px var(--danger-color);
-    letter-spacing: 2px;
+    font-size: 11px;
+    color: var(--primary-color);
+    text-shadow: 0 0 8px var(--primary-color);
+    letter-spacing: 3px;
 }
 
 .laser-track {
-    width: 150px;
-    height: 12px;
-    background: rgba(255, 255, 255, 0.2);
-    border: 1px solid var(--danger-color);
-    border-radius: 6px;
+    position: relative;
+    width: 170px;
+    height: 14px;
+    background: rgba(0, 20, 40, 0.7);
+    border: 1px solid rgba(0, 243, 255, 0.7);
+    border-radius: 8px;
     overflow: hidden;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
 }
-
+/* 5 segments = 5 shots (each shot costs 20%) */
+.laser-track::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0, transparent calc(20% - 2px), rgba(2, 6, 24, 0.9) calc(20% - 2px), rgba(2, 6, 24, 0.9) 20%);
+}
 #laserBar {
     width: 100%;
     height: 100%;
-    background: var(--danger-color);
-    box-shadow: 0 0 10px var(--danger-color);
+    background: linear-gradient(90deg, #0088ff, #00f3ff 60%, #b8ffff);
+    box-shadow: 0 0 12px var(--primary-color);
     transition: width 0.1s linear;
 }
 
-.hud-right {
-    display: flex;
-    gap: 10px;
-}
+.hud-right { display: flex; gap: 8px; }
 
 .icon-btn {
-    padding: 8px 12px;
-    font-size: 18px;
-    background: rgba(0, 0, 0, 0.5);
-    border: 1px solid var(--primary-color);
+    padding: 8px 11px;
+    font-size: 16px;
+    background: var(--panel);
+    border: 1px solid rgba(0, 243, 255, 0.5);
     color: var(--primary-color);
-    border-radius: 5px;
+    border-radius: 10px;
     margin: 0;
     cursor: pointer;
     transition: all 0.2s ease;
+    backdrop-filter: blur(6px);
 }
-
 .icon-btn:hover {
     background: var(--primary-color);
     color: #000;
     transform: scale(1.1);
-    box-shadow: 0 0 10px var(--primary-color);
+    box-shadow: 0 0 14px var(--primary-color);
 }
 
+/* ---------- Modals ---------- */
 .modal {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     text-align: center;
-    background: rgba(0, 0, 0, 0.9);
-    padding: 40px;
-    border-radius: 20px;
-    border: 1px solid var(--glass-bg);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+    background:
+        radial-gradient(circle at 50% 0%, rgba(122, 75, 255, 0.28), transparent 60%),
+        rgba(5, 8, 28, 0.92);
+    padding: 36px 34px;
+    border-radius: 22px;
+    border: 1px solid rgba(0, 243, 255, 0.45);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 40px rgba(0, 243, 255, 0.2), 0 0 90px rgba(122, 75, 255, 0.15), inset 0 0 30px rgba(0, 243, 255, 0.05);
     z-index: 100;
-    width: 350px;
+    width: 380px;
 }
+.modal p { color: #cfe6ff; line-height: 1.55; margin: 8px 0; }
 
 #secretModal {
-    border-color: var(--gold-color);
+    border-color: rgba(255, 215, 0, 0.7);
+    background: radial-gradient(circle at 50% 0%, rgba(255, 190, 40, 0.22), transparent 60%), rgba(20, 14, 6, 0.93);
+    box-shadow: 0 0 40px rgba(255, 215, 0, 0.25), inset 0 0 30px rgba(255, 215, 0, 0.06);
 }
-
 #secretModal h1 {
-    color: var(--gold-color);
+    background: linear-gradient(90deg, #ffe680, #ffb300, #ffe680);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0 8px rgba(255, 200, 0, 0.5));
 }
+#secretText { font-size: 17px; color: #fff3cf; }
 
-.laser {
-    width: 4px;
-    height: 20px;
-    background: var(--danger-color);
-    position: absolute;
-    box-shadow: 0 0 10px var(--danger-color), 0 0 20px var(--danger-color);
-    border-radius: 2px;
-    z-index: 15;
+#gameOver h1 {
+    background: linear-gradient(90deg, #ff6a6a, #ff0055, #ff6a6a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 10px rgba(255, 0, 85, 0.5));
 }
-
-.explosion {
-    position: absolute;
-    width: 50px;
-    height: 50px;
-    background: radial-gradient(circle, var(--gold-color) 0%, var(--danger-color) 40%, transparent 70%);
-    opacity: 1;
-    z-index: 20;
-    animation: explodeAnim 0.3s forwards;
-    pointer-events: none;
-}
-
-@keyframes explodeAnim {
-    0% { transform: scale(0.5); opacity: 1; }
-    100% { transform: scale(2); opacity: 0; }
-}
+#gameOver { border-color: rgba(255, 0, 85, 0.6); box-shadow: 0 0 40px rgba(255, 0, 85, 0.22), inset 0 0 30px rgba(255, 0, 85, 0.06); }
+#finalScore { font-family: 'Orbitron', sans-serif; font-size: 16px; letter-spacing: 1px; }
 
 #mobileFireBtn {
     position: absolute;
     bottom: 20px;
     right: 20px;
-    width: 60px;
-    height: 60px;
-    background: rgba(255, 0, 85, 0.3);
-    border: 2px solid var(--danger-color);
+    width: 64px;
+    height: 64px;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 140, 170, 0.5), rgba(255, 0, 85, 0.28));
+    border: 2px solid rgba(255, 90, 140, 0.9);
     border-radius: 50%;
     font-size: 30px;
     display: flex;
@@ -362,66 +614,80 @@ body {
     z-index: 30;
     cursor: pointer;
     user-select: none;
-    box-shadow: 0 0 15px var(--danger-color);
+    box-shadow: 0 0 18px rgba(255, 0, 85, 0.7);
+}
+#mobileFireBtn:active { background: rgba(255, 0, 85, 0.75); transform: scale(0.9); }
+
+@media (hover: hover) and (pointer: fine) {
+    #mobileFireBtn { display: none; }
 }
 
-#mobileFireBtn:active {
-    background: rgba(255, 0, 85, 0.7);
-    transform: scale(0.9);
-}
-
-@media (min-width: 821px) {
-    #mobileFireBtn {
-        display: none;
-    }
-}
-
-.hidden {
-    display: none !important;
-}
+.hidden { display: none !important; }
 
 h1 {
     font-family: 'Orbitron', sans-serif;
-    color: var(--primary-color);
-    margin: 0 0 20px 0;
+    margin: 0 0 18px 0;
     font-size: 28px;
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #00f3ff, #9d7bff 50%, #ff2bd6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 10px rgba(0, 243, 255, 0.45));
 }
 
 button {
-    padding: 12px 30px;
+    padding: 12px 28px;
     font-family: 'Orbitron', sans-serif;
-    font-size: 16px;
-    color: #000;
-    background: var(--primary-color);
+    font-size: 15px;
+    color: #02142a;
+    background: linear-gradient(135deg, #00f3ff, #5a9bff);
     border: none;
-    border-radius: 5px;
+    border-radius: 999px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
     text-transform: uppercase;
+    letter-spacing: 1.5px;
     font-weight: bold;
-    margin: 10px;
+    margin: 8px;
+    box-shadow: 0 4px 18px rgba(0, 200, 255, 0.35);
 }
-
 button:hover {
-    background: #fff;
-    box-shadow: 0 0 15px var(--primary-color);
-    transform: scale(1.05);
+    background: linear-gradient(135deg, #ffffff, #b8f6ff);
+    box-shadow: 0 0 22px var(--primary-color);
+    transform: scale(1.06);
+}
+button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+.icon-btn:hover { background: var(--primary-color); }
+
+/* ---------- Mobile responsiveness ---------- */
+@media (max-width: 820px) {
+    .game-container { padding: 0; width: 100%; height: 100vh; border-radius: 0; background: none; box-shadow: none; }
+    #gameArea { width: 100%; height: 100vh; border: none; border-radius: 0; }
+    .hud { padding: 8px 10px; font-size: 11px; gap: 6px; }
+    .hud-left { min-width: 0; padding: 6px 10px; }
+    #score { font-size: 15px; }
+    .laser-track { width: 110px; height: 11px; }
+    .icon-btn { padding: 6px 9px; font-size: 14px; }
+    .modal { width: 88%; padding: 28px 20px; }
 }
 
-/* Mobile responsiveness for iframe */
-@media (max-width: 820px) {
-    #gameArea {
-        width: 100%;
-        height: 100vh;
-        border: none;
-        border-radius: 0;
-    }
-
-    .game-container {
-        padding: 0;
-        width: 100%;
-        height: 100vh;
-    }
+/* ---------- Accessibility: calmer visuals if the OS asks for it ---------- */
+@media (prefers-reduced-motion: reduce) {
+    #stars { animation-duration: 40s; }
+    #gameArea::before { animation: none; }
+    #gameArea.mode-tripping::before,
+    #gameArea.mode-tripping #stars { animation: none; filter: none; }
+    #planet.planet-neutron,
+    #planet.planet-tripping,
+    #planet.planet-wormhole { animation: none; }
+    #player::after { animation: none; opacity: 0.9; }
+    .energy-drink, .scroll { animation: none; }
+    .invuln { animation: none; opacity: 0.45; }
+    .shake { animation: none; }
+    .hyperdrive { filter: none; animation-duration: 14s !important; }
 }
